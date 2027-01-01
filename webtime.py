@@ -191,15 +191,12 @@ def adjust_item(item_type, id):
     form = ItemEditForm()
     if form.validate_on_submit():
         if timeclock.update_item(form, item_type, id, current_user):
-            if item_type == "project":
-                if session["project"].get("id") == id:
-                    session["project"]["name"] = form.project.data.lower()
-            elif item_type == "task":
-                if session["task"].get("id") == id:
-                    session["task"]["name"] = form.task.data.lower()
-            elif item_type == "note":
-                if session["note"].get("id") == id:
-                    session["note"]["name"] = form.note.data.lower()
+            if item_type in ("project", "task", "note"):
+                current = session.get(item_type)
+                if current and current.get("id") == str(id):
+                    session[item_type] = {
+                        **current, "name": form[item_type].data.lower()
+                    }
             elif item_type == "time":
                 if session.get("timelogid") == id:
                     session["project"]["name"] = form.project.data.lower()
